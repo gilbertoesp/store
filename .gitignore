@@ -43,7 +43,8 @@ dist/
 web-build/
 
 # Prisma
-apps/api/prisma/migrations/**/migration.sql
+# Keep migration files in git - only exclude temporary files
+apps/api/prisma/migrations/**/migration.sql.tmp
 
 # IDE
 .vscode/
