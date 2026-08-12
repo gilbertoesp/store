@@ -216,7 +216,10 @@ API_URL=http://localhost:3000
 - `initial_setup_imports.md` - Complete project setup and architecture
 - `roadmap_imports.md` - Development roadmap with slices
 - `AGENTS.md` - This file (best practices and commands)
-- `README.md` - Project overview and getting started (to be created)
+- `README.md` - Project overview and getting started
+- `DEPLOYMENT.md` - Deployment guide for production
+- `apps/api/prisma/rls-policies.sql` - RLS security policies for Supabase
+- `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` - RLS setup guide
 
 ## Additional Notes
 
