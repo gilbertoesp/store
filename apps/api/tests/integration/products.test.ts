@@ -43,4 +43,10 @@ describe('Products API (unit tests)', () => {
       expect(typeof errorResponse.error).toBe('string');
     });
   });
+
+  describe('CI Pipeline Verification', () => {
+    it('INTENTIONAL FAILURE - Verify CI pipeline detects test failures', () => {
+      expect(true).toBe(false);
+    });
+  });
 });
