@@ -238,6 +238,27 @@ bun run migrate:dev --name revert_change
 # Or manually execute SQL in Supabase SQL Editor
 ```
 
+### Applying Row Level Security (RLS) Policies
+
+After database setup, apply RLS policies for security:
+
+1. **Open Supabase SQL Editor**
+   - Go to your Supabase project dashboard
+   - Navigate to SQL Editor
+   - Create a new query
+
+2. **Apply RLS Policies**
+   ```bash
+   # Copy contents from apps/api/prisma/rls-policies.sql
+   # Paste into Supabase SQL Editor and run
+   ```
+
+3. **Verify RLS is Enabled**
+   - Check that security warnings disappear from Supabase dashboard
+   - Run verification queries from the SQL file
+
+See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for detailed guidance.
+
 ### Database Backups
 
 Supabase automatically backs up your database. To create manual backups:
@@ -362,6 +383,8 @@ Supabase handles scaling automatically:
 - [ ] SSL/TLS enabled for API
 - [ ] Environment variables not committed
 - [ ] Database access restricted
+- [ ] Row Level Security (RLS) enabled on all tables
+- [ ] RLS policies tested and verified
 - [ ] API rate limiting configured
 - [ ] Regular security updates applied
 - [ ] Backup strategy in place

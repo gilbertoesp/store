@@ -118,6 +118,31 @@ import-store/
    NODE_ENV=development
    ```
 
+4. **Apply Row Level Security (RLS) Policies**
+   - After database setup, apply RLS policies for security
+   - See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for detailed steps
+   - Run the SQL commands in `apps/api/prisma/rls-policies.sql` via Supabase SQL Editor
+   - This fixes Supabase security warnings about exposed tables
+
+1. **Create a Supabase Project**
+   - Go to [supabase.com](https://supabase.com)
+   - Sign up and create a new project
+   - Choose a database password (save it securely)
+
+2. **Get Database Connection String**
+   - Go to Project Settings → Database
+   - Find "Connection string" under "Connection info"
+   - Copy the "URI" format
+   - Replace `[YOUR-PASSWORD]` with your database password
+
+3. **Configure Environment Variables**
+   ```bash
+   # apps/api/.env
+   DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres"
+   PORT=3000
+   NODE_ENV=development
+   ```
+
 ### Mobile App Configuration
 
 ```bash
@@ -235,6 +260,32 @@ Error: P1001: Can't reach database server
 3. Ensure database password is correct
 4. Run `bun run prisma:validate` to check schema
 5. Run `bun run prisma:generate` to regenerate client
+
+### Row Level Security (RLS) Issues
+
+**Problem**: API errors after applying RLS policies
+```bash
+Error: Permission denied for table "Order"
+```
+
+**Solutions**:
+1. Ensure backend API uses service role key for database operations
+2. Verify RLS policies are correctly applied via Supabase SQL Editor
+3. Check that authentication is properly configured
+4. Test with service role credentials to verify full access
+5. See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for troubleshooting steps
+
+**Problem**: Supabase shows security warning about exposed tables
+```
+public.Order is exposed to PostgREST but RLS is not enabled
+```
+
+**Solutions**:
+1. Apply RLS policies from `apps/api/prisma/rls-policies.sql`
+2. Run the SQL commands in Supabase SQL Editor
+3. Verify RLS is enabled on all tables
+4. Check that policies are created correctly
+5. The warning should disappear after applying policies
 
 ### Docker Build Issues
 
