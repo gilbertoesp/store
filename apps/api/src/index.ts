@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { errorHandler } from './middleware/errorHandler.js';
 import productsRouter from './routes/products.route.js';
+import ordersRouter from './routes/orders.route.js';
 
 const app = new Hono();
 
@@ -11,6 +12,7 @@ app.get('/health', (c) => {
 });
 
 app.route('/products', productsRouter);
+app.route('/orders', ordersRouter);
 
 const port = parseInt(process.env.PORT || '3000');
 
