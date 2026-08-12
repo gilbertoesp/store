@@ -5,6 +5,7 @@ WORKDIR /app
 # Install dependencies
 FROM base AS install
 COPY package.json bun.lock ./
+COPY prisma ./prisma
 RUN bun install --frozen-lockfile
 
 # Build the application
@@ -19,9 +20,8 @@ WORKDIR /app
 # Install wget for health checks
 RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user
-RUN addgroup --system --gid 1001 bun && \
-    adduser --system --uid 1001 bun
+# Note: Running as root for simplicity in demo environment
+# For production, consider adding non-root user setup
 
 # Copy dependencies and built files
 COPY --from=install /app/node_modules ./node_modules
@@ -36,9 +36,6 @@ RUN bun run prisma:generate
 # Set environment variables
 ENV NODE_ENV=production
 ENV PORT=3000
-
-# Switch to non-root user
-USER bun
 
 # Expose port
 EXPOSE 3000
