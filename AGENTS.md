@@ -177,6 +177,11 @@ API_URL=http://localhost:3000
 
 ## Deployment
 
+### Production Status
+- **API**: Deployed to Railway at https://store-production-3bdc.up.railway.app
+- **Database**: Supabase with RLS policies applied
+- **Mobile**: Configured to use production API
+
 ### Backend
 1. Build Docker image: `bun run docker:build`
 2. Push to container registry
