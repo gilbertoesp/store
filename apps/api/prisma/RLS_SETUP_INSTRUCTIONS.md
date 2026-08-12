@@ -4,7 +4,7 @@
 
 ### Step 1: Open Supabase SQL Editor
 1. Go to https://supabase.com/dashboard
-2. Select your project: `ijaoxjrmlolocibxgovd`
+2. Select your project
 3. Navigate to SQL Editor in the left sidebar
 4. Click "New Query"
 
