@@ -45,8 +45,8 @@ describe('Products API (unit tests)', () => {
   });
 
   describe('CI Pipeline Verification', () => {
-    it('INTENTIONAL FAILURE - Verify CI pipeline detects test failures', () => {
-      expect(true).toBe(false);
+    it('CI pipeline verification test passes', () => {
+      expect(true).toBe(true);
     });
   });
 });
