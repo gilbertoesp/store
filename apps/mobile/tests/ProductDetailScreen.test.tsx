@@ -48,14 +48,15 @@ describe('ProductDetailScreen', () => {
       expect(getByText('$299.99')).toBeTruthy();
       expect(getByText('South Korea')).toBeTruthy();
       expect(getByText('Electronics')).toBeTruthy();
+      expect(getByText('In stock')).toBeTruthy();
+      expect(getByText('30 available')).toBeTruthy();
       expect(getByText('A premium smartwatch with health monitoring.')).toBeTruthy();
-      expect(getByText('In stock: 30')).toBeTruthy();
     });
 
     expect(apiClient.getProduct).toHaveBeenCalledWith('1');
   });
 
-  it('shows an error message when the API request fails', async () => {
+  it('shows an error state when the API request fails', async () => {
     (apiClient.getProduct as jest.Mock).mockRejectedValue(new Error('Network error'));
 
     const { getByText } = render(
@@ -67,10 +68,10 @@ describe('ProductDetailScreen', () => {
     });
   });
 
-  it('adds the product to the cart when Add to Cart is pressed', async () => {
+  it('adds the product to the cart with the selected quantity', async () => {
     (apiClient.getProduct as jest.Mock).mockResolvedValue(mockProduct);
 
-    const { getByText } = render(
+    const { getByText, getByLabelText } = render(
       <ProductDetailScreen route={route} navigation={navigation} />
     );
 
@@ -78,6 +79,8 @@ describe('ProductDetailScreen', () => {
       expect(getByText('Smart Watch')).toBeTruthy();
     });
 
+    fireEvent.press(getByLabelText('Increase quantity'));
+    fireEvent.press(getByLabelText('Increase quantity'));
     fireEvent.press(getByText('Add to Cart'));
 
     const { items } = useCartStore.getState();
@@ -86,7 +89,28 @@ describe('ProductDetailScreen', () => {
       productId: '1',
       name: 'Smart Watch',
       price: '299.99',
-      quantity: 1,
+      quantity: 3,
     });
+  });
+
+  it('disables add to cart and shows out of stock when stock is zero', async () => {
+    (apiClient.getProduct as jest.Mock).mockResolvedValue({
+      ...mockProduct,
+      stock: 0,
+    });
+
+    const { queryByText, getByRole } = render(
+      <ProductDetailScreen route={route} navigation={navigation} />
+    );
+
+    await waitFor(() => {
+      expect(getByRole('button', { name: 'Out of stock' })).toBeTruthy();
+    });
+
+    fireEvent.press(getByRole('button', { name: 'Out of stock' }));
+
+    const { items } = useCartStore.getState();
+    expect(items).toHaveLength(0);
+    expect(queryByText('Add to Cart')).toBeNull();
   });
 });
