@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Screen from '../components/ui/Screen';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import PriceText from '../components/ui/PriceText';
 import { apiClient } from '../api';
+import { theme } from '../theme';
+import { formatPrice, parsePrice } from '../utils/format';
 import type { RootStackParamList } from '../navigation/types';
 import { useCartStore } from '../store/cartStore';
 import { validateCheckout, CheckoutForm, CheckoutErrors } from '../utils/checkout';
@@ -28,14 +26,19 @@ export default function CheckoutScreen({ navigation }: Props) {
 
   if (items.length === 0) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.emptyText}>Your cart is empty</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>Back to Cart</Text>
-        </TouchableOpacity>
-      </View>
+      <Screen edges={['top']}>
+        <EmptyState
+          icon="cart-outline"
+          title="Your cart is empty"
+          subtitle="Add items to your cart before checking out."
+          actionLabel="Back to Cart"
+          onAction={() => navigation.goBack()}
+        />
+      </Screen>
     );
   }
+
+  const total = getTotal();
 
   const handleSubmit = async () => {
     const form: CheckoutForm = { customerName, customerPhone };
@@ -74,122 +77,154 @@ export default function CheckoutScreen({ navigation }: Props) {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.total}>Total: ${getTotal().toFixed(2)}</Text>
+    <Screen edges={['bottom']}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Order summary</Text>
+          {items.map((item) => (
+            <View key={item.productId} style={styles.summaryLine}>
+              <Text style={styles.summaryName} numberOfLines={1}>
+                {item.quantity} × {item.name}
+              </Text>
+              <Text style={styles.summaryValue}>
+                {formatPrice(parsePrice(item.price) * item.quantity)}
+              </Text>
+            </View>
+          ))}
+          <View style={styles.divider} />
+          <View style={styles.summaryLine}>
+            <Text style={styles.summaryLabel}>Shipping</Text>
+            <Text style={styles.shippingValue}>Free</Text>
+          </View>
+          <View style={styles.summaryLine}>
+            <Text style={styles.totalLabel}>Total</Text>
+            <PriceText value={total} size="lg" />
+          </View>
+        </View>
 
-      <Text style={styles.label}>Name</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Full name"
-        value={customerName}
-        onChangeText={setCustomerName}
-        autoCapitalize="words"
-      />
-      {errors.customerName ? (
-        <Text style={styles.errorText}>{errors.customerName}</Text>
-      ) : null}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Contact details</Text>
 
-      <Text style={styles.label}>Phone</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Phone number"
-        value={customerPhone}
-        onChangeText={setCustomerPhone}
-        keyboardType="phone-pad"
-      />
-      {errors.customerPhone ? (
-        <Text style={styles.errorText}>{errors.customerPhone}</Text>
-      ) : null}
+          <Text style={styles.label}>Name</Text>
+          <TextInput
+            style={[styles.input, errors.customerName && styles.inputError]}
+            placeholder="Full name"
+            value={customerName}
+            onChangeText={setCustomerName}
+            autoCapitalize="words"
+            accessibilityLabel="Full name"
+          />
+          {errors.customerName ? (
+            <Text style={styles.errorText}>{errors.customerName}</Text>
+          ) : null}
 
-      {submitError ? <Text style={styles.submitErrorText}>{submitError}</Text> : null}
+          <Text style={styles.label}>Phone</Text>
+          <TextInput
+            style={[styles.input, errors.customerPhone && styles.inputError]}
+            placeholder="Phone number"
+            value={customerPhone}
+            onChangeText={setCustomerPhone}
+            keyboardType="phone-pad"
+            accessibilityLabel="Phone number"
+          />
+          {errors.customerPhone ? (
+            <Text style={styles.errorText}>{errors.customerPhone}</Text>
+          ) : null}
+        </View>
 
-      <TouchableOpacity
-        style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
-        onPress={handleSubmit}
-        disabled={submitting}
-      >
-        {submitting ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.submitButtonText}>Confirm order</Text>
-        )}
-      </TouchableOpacity>
-    </ScrollView>
+        {submitError ? <Text style={styles.submitErrorText}>{submitError}</Text> : null}
+
+        <Button
+          title="Confirm order"
+          size="lg"
+          fullWidth
+          loading={submitting}
+          onPress={handleSubmit}
+        />
+      </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
   content: {
-    padding: 16,
+    padding: theme.spacing.md,
+    gap: theme.spacing.md,
   },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    padding: theme.spacing.md,
+    gap: theme.spacing.xs,
+    ...theme.shadows.sm,
+  },
+  cardTitle: {
+    ...theme.typography.subheading,
+    color: theme.colors.textPrimary,
+    marginBottom: theme.spacing.xs,
+  },
+  summaryLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
+    gap: theme.spacing.sm,
   },
-  emptyText: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 16,
+  summaryName: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSecondary,
+    flex: 1,
   },
-  backButton: {
-    backgroundColor: '#2ecc71',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-  backButtonText: {
-    color: '#fff',
-    fontSize: 16,
+  summaryValue: {
+    ...theme.typography.bodySmall,
     fontWeight: '600',
+    color: theme.colors.textPrimary,
   },
-  total: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
+  summaryLabel: {
+    ...theme.typography.body,
+    color: theme.colors.textSecondary,
+  },
+  shippingValue: {
+    ...theme.typography.body,
+    fontWeight: '600',
+    color: theme.colors.primary,
+  },
+  totalLabel: {
+    ...theme.typography.subheading,
+    color: theme.colors.textPrimary,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: theme.colors.border,
+    marginVertical: theme.spacing.xs,
   },
   label: {
-    fontSize: 14,
+    ...theme.typography.bodySmall,
     fontWeight: '600',
-    marginBottom: 4,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xxs,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radii.md,
+    padding: theme.spacing.sm,
+    color: theme.colors.textPrimary,
+    ...theme.typography.body,
+    marginBottom: theme.spacing.sm,
+    backgroundColor: theme.colors.background,
+  },
+  inputError: {
+    borderColor: theme.colors.danger,
   },
   errorText: {
-    color: '#e74c3c',
-    fontSize: 13,
-    marginBottom: 8,
+    ...theme.typography.caption,
+    color: theme.colors.danger,
+    marginTop: -theme.spacing.xs,
+    marginBottom: theme.spacing.sm,
   },
   submitErrorText: {
-    color: '#e74c3c',
-    fontSize: 14,
-    marginBottom: 12,
-  },
-  submitButton: {
-    marginTop: 16,
-    backgroundColor: '#2ecc71',
-    paddingVertical: 14,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  submitButtonDisabled: {
-    backgroundColor: '#95a5a6',
-  },
-  submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    ...theme.typography.bodySmall,
+    color: theme.colors.danger,
+    textAlign: 'center',
   },
 });

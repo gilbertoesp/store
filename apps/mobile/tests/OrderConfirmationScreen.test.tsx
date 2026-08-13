@@ -25,8 +25,10 @@ describe('OrderConfirmationScreen', () => {
     );
 
     expect(getByText('Order Confirmed')).toBeTruthy();
-    expect(getByText('Order ID: order-1')).toBeTruthy();
-    expect(getByText('Total: $40.00')).toBeTruthy();
+    expect(getByText('Order ID')).toBeTruthy();
+    expect(getByText('order-1')).toBeTruthy();
+    expect(getByText('Total')).toBeTruthy();
+    expect(getByText('$40.00')).toBeTruthy();
   });
 
   it('navigates back to the catalog when Back to Catalog is pressed', () => {
