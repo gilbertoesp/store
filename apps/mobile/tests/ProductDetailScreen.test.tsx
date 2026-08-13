@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
+import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import ProductDetailScreen from '../src/screens/ProductDetailScreen';
+import { useCartStore } from '../src/store/cartStore';
 import { apiClient, Product } from '../src/api';
 
 jest.mock('../src/api', () => ({
@@ -32,6 +33,7 @@ const navigation = {} as never;
 describe('ProductDetailScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    useCartStore.setState({ items: [] });
   });
 
   it('renders the full product details from the API', async () => {
@@ -62,6 +64,29 @@ describe('ProductDetailScreen', () => {
 
     await waitFor(() => {
       expect(getByText('Failed to load product')).toBeTruthy();
+    });
+  });
+
+  it('adds the product to the cart when Add to Cart is pressed', async () => {
+    (apiClient.getProduct as jest.Mock).mockResolvedValue(mockProduct);
+
+    const { getByText } = render(
+      <ProductDetailScreen route={route} navigation={navigation} />
+    );
+
+    await waitFor(() => {
+      expect(getByText('Smart Watch')).toBeTruthy();
+    });
+
+    fireEvent.press(getByText('Add to Cart'));
+
+    const { items } = useCartStore.getState();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toEqual({
+      productId: '1',
+      name: 'Smart Watch',
+      price: '299.99',
+      quantity: 1,
     });
   });
 });

@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { apiClient, Product } from '../api';
 import type { RootStackParamList } from '../navigation/types';
+import { useCartStore } from '../store/cartStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProductDetail'>;
 
 export default function ProductDetailScreen({ route }: Props) {
   const { productId } = route.params;
+  const addItem = useCartStore((state) => state.addItem);
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,19 @@ export default function ProductDetailScreen({ route }: Props) {
       <Text style={styles.category}>{product.category}</Text>
       <Text style={styles.description}>{product.description}</Text>
       <Text style={styles.stock}>In stock: {product.stock}</Text>
+      <TouchableOpacity
+        style={[styles.addButton, product.stock < 1 && styles.addButtonDisabled]}
+        onPress={() =>
+          addItem({
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+          })
+        }
+        disabled={product.stock < 1}
+      >
+        <Text style={styles.addButtonText}>Add to Cart</Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -98,6 +113,21 @@ const styles = StyleSheet.create({
   },
   stock: {
     fontSize: 14,
+    fontWeight: '600',
+  },
+  addButton: {
+    marginTop: 24,
+    backgroundColor: '#2ecc71',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  addButtonDisabled: {
+    backgroundColor: '#95a5a6',
+  },
+  addButtonText: {
+    color: '#fff',
+    fontSize: 16,
     fontWeight: '600',
   },
   errorText: {
