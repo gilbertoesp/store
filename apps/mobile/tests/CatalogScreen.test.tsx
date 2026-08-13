@@ -9,6 +9,12 @@ jest.mock('../src/api', () => ({
   },
 }));
 
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({
+    navigate: jest.fn(),
+  }),
+}));
+
 const mockProducts: Product[] = [
   {
     id: '1',
