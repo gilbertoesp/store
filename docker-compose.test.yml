@@ -1,0 +1,20 @@
+services:
+  testdb:
+    image: postgres:16-alpine
+    container_name: import-store-testdb
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: store_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d store_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - import-store-testdb-data:/var/lib/postgresql/data
+
+volumes:
+  import-store-testdb-data:

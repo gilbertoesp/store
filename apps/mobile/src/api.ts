@@ -1,4 +1,5 @@
-const API_URL = process.env.API_URL || 'https://store-production-3bdc.up.railway.app';
+const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || 'https://store-production-3bdc.up.railway.app';
 
 export interface Product {
   id: string;
@@ -39,7 +40,7 @@ export interface CreateOrderRequest {
   }[];
 }
 
-class ApiClient {
+export class ApiClient {
   private baseUrl: string;
 
   constructor(baseUrl: string) {
