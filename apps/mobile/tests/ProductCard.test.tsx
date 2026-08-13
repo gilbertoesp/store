@@ -8,7 +8,7 @@ const mockProduct: Product = {
   name: 'Test Product',
   description: 'Test description',
   originCountry: 'Test Country',
-  category: 'Test Category',
+  category: 'Electronics',
   price: '10.00',
   stock: 10,
   imageUrl: 'http://example.com/image.jpg',
@@ -16,12 +16,12 @@ const mockProduct: Product = {
 };
 
 describe('ProductCard', () => {
-  it('renders the product name, price and origin country', () => {
+  it('renders name, price and category badge', () => {
     const { getByText } = render(<ProductCard product={mockProduct} />);
 
     expect(getByText('Test Product')).toBeTruthy();
     expect(getByText('$10.00')).toBeTruthy();
-    expect(getByText('Test Country')).toBeTruthy();
+    expect(getByText('Electronics')).toBeTruthy();
   });
 
   it('renders different product data', () => {
@@ -30,14 +30,14 @@ describe('ProductCard', () => {
       id: '2',
       name: 'Another Product',
       price: '25.50',
-      originCountry: 'Japan',
+      category: 'Clothing',
     };
 
     const { getByText } = render(<ProductCard product={otherProduct} />);
 
     expect(getByText('Another Product')).toBeTruthy();
     expect(getByText('$25.50')).toBeTruthy();
-    expect(getByText('Japan')).toBeTruthy();
+    expect(getByText('Clothing')).toBeTruthy();
   });
 
   it('calls onPress when pressed', () => {
