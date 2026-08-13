@@ -224,6 +224,11 @@ API_URL=http://localhost:3000
 - Check Node.js version compatibility
 - Verify environment variables are set
 
+### Expo export fails with "Cannot find module 'hermes-compiler/package.json'"
+- This machine's dependency tree (expo 57 + react-native 0.76.6) has no `hermes-compiler` package, but `@expo/metro-config` resolves it unconditionally during `expo export`.
+- Workaround for local QA only: `npm install --no-save hermes-compiler@latest --cache <writable-cache>` (keeps package.json/package-lock.json untouched; CI never runs `expo export`).
+- Note: the default `~/.npm` cache contains root-owned files (EACCES on any npm install). Use `--cache` with a writable dir (e.g. the opencode temp dir).
+
 ## Project Files Reference
 
 - `initial_setup_imports.md` - Complete project setup and architecture
