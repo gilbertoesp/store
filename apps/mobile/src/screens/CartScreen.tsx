@@ -1,8 +1,17 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCartStore } from '../store/cartStore';
+import Screen from '../components/ui/Screen';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import PriceText from '../components/ui/PriceText';
+import QuantityStepper from '../components/ui/QuantityStepper';
+import ProductImage from '../components/ui/ProductImage';
+import { useCartStore, CartItem } from '../store/cartStore';
+import { theme } from '../theme';
+import { formatPrice, parsePrice } from '../utils/format';
 import type { RootStackParamList } from '../navigation/types';
 
 export default function CartScreen() {
@@ -14,152 +23,165 @@ export default function CartScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={styles.centerContainer}>
-        <Text style={styles.emptyText}>Your cart is empty</Text>
-      </View>
+      <Screen edges={['top']}>
+        <EmptyState
+          icon="cart-outline"
+          title="Your cart is empty"
+          subtitle="Browse the catalog and add something you love."
+          actionLabel="Continue shopping"
+          onAction={() => navigation.navigate('Catalog')}
+        />
+      </Screen>
     );
   }
 
+  const subtotal = getTotal();
+
   return (
-    <View style={styles.container}>
+    <Screen edges={['top', 'bottom']} style={styles.screen}>
       <FlatList
         data={items}
         keyExtractor={(item) => item.productId}
+        contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item }) => (
-          <View style={styles.itemContainer}>
-            <View style={styles.itemInfo}>
-              <Text style={styles.itemName}>{item.name}</Text>
-              <Text style={styles.itemPrice}>${item.price} each</Text>
-              <Text style={styles.itemSubtotal}>
-                Subtotal: ${(parseFloat(item.price) * item.quantity).toFixed(2)}
-              </Text>
-            </View>
-            <View style={styles.controls}>
-              <TouchableOpacity
-                style={styles.qtyButton}
-                onPress={() => updateQuantity(item.productId, item.quantity - 1)}
-              >
-                <Text style={styles.qtyButtonText}>-</Text>
-              </TouchableOpacity>
-              <Text style={styles.qty}>{item.quantity}</Text>
-              <TouchableOpacity
-                style={styles.qtyButton}
-                onPress={() => updateQuantity(item.productId, item.quantity + 1)}
-              >
-                <Text style={styles.qtyButtonText}>+</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.removeButton}
-                onPress={() => removeItem(item.productId)}
-              >
-                <Text style={styles.removeButtonText}>Remove</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          <CartRow item={item} onRemove={removeItem} onQuantityChange={updateQuantity} />
         )}
       />
-      <View style={styles.totalContainer}>
-        <Text style={styles.totalText}>Total: ${getTotal().toFixed(2)}</Text>
-        <TouchableOpacity
-          style={styles.checkoutButton}
+      <View style={styles.footer}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Subtotal</Text>
+          <PriceText value={subtotal} size="md" color={theme.colors.textPrimary} />
+        </View>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Shipping</Text>
+          <Text style={styles.shippingValue}>Free</Text>
+        </View>
+        <View style={[styles.summaryRow, styles.totalRow]}>
+          <Text style={styles.totalLabel}>Total</Text>
+          <PriceText value={subtotal} size="lg" />
+        </View>
+        <Button
+          title="Checkout"
+          size="lg"
+          fullWidth
           onPress={() => navigation.navigate('Checkout')}
-        >
-          <Text style={styles.checkoutButtonText}>Confirm order</Text>
-        </TouchableOpacity>
+        />
+      </View>
+    </Screen>
+  );
+}
+
+interface CartRowProps {
+  item: CartItem;
+  onRemove: (productId: string) => void;
+  onQuantityChange: (productId: string, quantity: number) => void;
+}
+
+function CartRow({ item, onRemove, onQuantityChange }: CartRowProps) {
+  const subtotal = parsePrice(item.price) * item.quantity;
+
+  return (
+    <View style={styles.row}>
+      <ProductImage uri={item.imageUrl ?? ''} name={item.name} style={styles.thumbnail} />
+      <View style={styles.rowBody}>
+        <Text style={styles.itemName} numberOfLines={2}>
+          {item.name}
+        </Text>
+        <PriceText value={item.price} size="md" />
+        <View style={styles.rowControls}>
+          <QuantityStepper
+            quantity={item.quantity}
+            onChange={(q) => onQuantityChange(item.productId, q)}
+            min={0}
+          />
+          <Text style={styles.itemSubtotal}>{formatPrice(subtotal)}</Text>
+        </View>
+      </View>
+      <View style={styles.removeWrap}>
+        <Button title="Remove" variant="ghost" size="md" onPress={() => onRemove(item.productId)} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
-  centerContainer: {
+  listContent: {
+    padding: theme.spacing.md,
+    flexGrow: 1,
+  },
+  separator: {
+    height: theme.spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.lg,
+    padding: theme.spacing.sm,
+    gap: theme.spacing.sm,
+    ...theme.shadows.sm,
+  },
+  thumbnail: {
+    width: 72,
+    height: 72,
+    borderRadius: theme.radii.md,
+  },
+  rowBody: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  itemContainer: {
-    backgroundColor: '#fff',
-    padding: 16,
-    marginHorizontal: 16,
-    marginTop: 12,
-    borderRadius: 8,
-  },
-  itemInfo: {
-    marginBottom: 8,
+    gap: theme.spacing.xxs,
   },
   itemName: {
-    fontSize: 16,
+    ...theme.typography.bodySmall,
     fontWeight: '600',
-    marginBottom: 2,
+    color: theme.colors.textPrimary,
   },
-  itemPrice: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 2,
-  },
-  itemSubtotal: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2ecc71',
-  },
-  controls: {
+  rowControls: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: theme.spacing.xs,
   },
-  qtyButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#ecf0f1',
-    alignItems: 'center',
-    justifyContent: 'center',
+  itemSubtotal: {
+    ...theme.typography.bodySmall,
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
   },
-  qtyButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
+  removeWrap: {
+    alignSelf: 'flex-start',
   },
-  qty: {
-    fontSize: 16,
-    marginHorizontal: 12,
-  },
-  removeButton: {
-    marginLeft: 16,
-  },
-  removeButtonText: {
-    color: '#e74c3c',
-    fontSize: 14,
-  },
-  totalContainer: {
-    padding: 16,
+  footer: {
+    padding: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#ddd',
-    backgroundColor: '#fff',
-    alignItems: 'flex-end',
+    borderTopColor: theme.colors.border,
   },
-  totalText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  checkoutButton: {
-    marginTop: 12,
-    alignSelf: 'stretch',
-    backgroundColor: '#2ecc71',
-    paddingVertical: 14,
-    borderRadius: 8,
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  checkoutButtonText: {
-    color: '#fff',
-    fontSize: 16,
+  summaryLabel: {
+    ...theme.typography.body,
+    color: theme.colors.textSecondary,
+  },
+  shippingValue: {
+    ...theme.typography.body,
     fontWeight: '600',
+    color: theme.colors.primary,
+  },
+  totalRow: {
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    paddingTop: theme.spacing.sm,
+    marginBottom: theme.spacing.xs,
+  },
+  totalLabel: {
+    ...theme.typography.subheading,
+    color: theme.colors.textPrimary,
   },
 });

@@ -52,6 +52,7 @@ export default function ProductDetailScreen({ route }: Props) {
       productId: product.id,
       name: product.name,
       price: product.price,
+      imageUrl: product.imageUrl,
       quantity,
     });
   };

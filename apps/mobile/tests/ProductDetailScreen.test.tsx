@@ -89,6 +89,7 @@ describe('ProductDetailScreen', () => {
       productId: '1',
       name: 'Smart Watch',
       price: '299.99',
+      imageUrl: 'http://example.com/smartwatch.jpg',
       quantity: 3,
     });
   });

@@ -22,56 +22,63 @@ describe('CartScreen', () => {
     useCartStore.setState({ items: [] });
   });
 
-  it('navigates to checkout when Confirm order is pressed', () => {
+  it('navigates to checkout when Checkout is pressed', () => {
     useCartStore.setState({ items: mockItems });
 
     const { getByText } = render(<CartScreen />);
-    fireEvent.press(getByText('Confirm order'));
+    fireEvent.press(getByText('Checkout'));
 
     expect(mockNavigate).toHaveBeenCalledWith('Checkout');
   });
 
-  it('shows an empty message when the cart has no items', () => {
+  it('shows an empty state and links back to the catalog when the cart has no items', () => {
     const { getByText } = render(<CartScreen />);
 
     expect(getByText('Your cart is empty')).toBeTruthy();
+
+    fireEvent.press(getByText('Continue shopping'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('Catalog');
   });
 
-  it('renders cart items with quantity and subtotal', () => {
+  it('renders cart items with price and subtotal', () => {
     useCartStore.setState({ items: mockItems });
 
     const { getByText, getAllByText } = render(<CartScreen />);
 
     expect(getByText('Product 1')).toBeTruthy();
-    expect(getByText('$10.00 each')).toBeTruthy();
     expect(getByText('Product 2')).toBeTruthy();
-    expect(getByText('$20.00 each')).toBeTruthy();
-    expect(getAllByText('Subtotal: $20.00')).toHaveLength(2);
+    expect(getAllByText('$10.00')).toHaveLength(1);
+    expect(getAllByText('$20.00')).toHaveLength(3);
   });
 
-  it('renders the correct total', () => {
+  it('renders the subtotal, free shipping and total', () => {
     useCartStore.setState({ items: mockItems });
 
-    const { getByText } = render(<CartScreen />);
+    const { getByText, getAllByText } = render(<CartScreen />);
 
-    expect(getByText('Total: $40.00')).toBeTruthy();
+    expect(getByText('Subtotal')).toBeTruthy();
+    expect(getByText('Shipping')).toBeTruthy();
+    expect(getByText('Free')).toBeTruthy();
+    expect(getByText('Total')).toBeTruthy();
+    expect(getAllByText('$40.00')).toHaveLength(2);
   });
 
-  it('increments the quantity when + is pressed', () => {
+  it('increments the quantity when increase is pressed', () => {
     useCartStore.setState({ items: mockItems });
 
-    const { getAllByText } = render(<CartScreen />);
-    fireEvent.press(getAllByText('+')[0]);
+    const { getAllByLabelText } = render(<CartScreen />);
+    fireEvent.press(getAllByLabelText('Increase quantity')[0]);
 
     const items = useCartStore.getState().items;
     expect(items[0].quantity).toBe(3);
   });
 
-  it('decrements the quantity when - is pressed', () => {
+  it('decrements the quantity when decrease is pressed', () => {
     useCartStore.setState({ items: mockItems });
 
-    const { getAllByText } = render(<CartScreen />);
-    fireEvent.press(getAllByText('-')[0]);
+    const { getAllByLabelText } = render(<CartScreen />);
+    fireEvent.press(getAllByLabelText('Decrease quantity')[0]);
 
     const items = useCartStore.getState().items;
     expect(items[0].quantity).toBe(1);
