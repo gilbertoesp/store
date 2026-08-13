@@ -1,4 +1,4 @@
-process.env.API_URL = 'http://localhost:3000';
+process.env.EXPO_PUBLIC_API_URL = 'http://localhost:3000';
 
 jest.mock('react-native-safe-area-context', () => {
   const mock = require('react-native-safe-area-context/jest/mock');

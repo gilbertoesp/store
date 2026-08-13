@@ -124,8 +124,8 @@ import-store/
 
 ```bash
 # apps/mobile/.env
-API_URL=http://localhost:3000  # Local development
-# API_URL=https://store-production-3bdc.up.railway.app  # Production
+EXPO_PUBLIC_API_URL=http://localhost:3000  # Local development
+# EXPO_PUBLIC_API_URL=https://store-production-3bdc.up.railway.app  # Production
 ```
 
 For a physical device, use your computer's LAN IP instead of `localhost`.
