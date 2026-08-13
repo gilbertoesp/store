@@ -19,8 +19,10 @@ Monorepo with TypeScript API (Bun + Hono + Prisma + PostgreSQL/Supabase) and Rea
 cd apps/api
 bun install                    # Install dependencies
 bun run dev                    # Start development server
-bun run test                    # Run tests (Vitest)
-bun run test:watch             # Run tests in watch mode
+bun run test                    # Run unit tests (Vitest)
+bun run test:watch              # Run tests in watch mode
+bun run test:e2e                # Run E2E tests against local test Postgres (requires test DB)
+bun run test:all                # Run unit + E2E tests
 bun run build                   # Build for production
 bun run migrate:dev            # Run Prisma migrations in dev
 bun run migrate:deploy         # Run Prisma migrations in production
@@ -38,7 +40,16 @@ npx expo start --ios            # Start iOS simulator
 npx expo start --android        # Start Android emulator
 npm test                        # Run tests (jest + React Native Testing Library)
 npm run test:watch              # Run tests in watch mode
+npm run test:integration        # Run API client integration tests (requires live API)
 npm run typecheck               # Run TypeScript type checking
+```
+
+### Test Database (Docker)
+```bash
+docker compose -f docker-compose.test.yml up -d   # Start test Postgres on port 5433
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5433/store_test"
+export DIRECT_URL="postgresql://postgres:postgres@localhost:5433/store_test"
+cd apps/api && bun run migrate:deploy             # Apply migrations once per new DB
 ```
 
 ### Database
@@ -164,9 +175,9 @@ API_URL=http://localhost:3000
 ## Testing Strategy
 
 ### Backend Tests
-- **Unit tests**: Services, utilities, validation
-- **Integration tests**: API endpoints with test database
-- **Test database**: Separate database or schema for testing
+- **Unit tests**: Services, utilities, validation (`bun run test`)
+- **E2E tests**: Real HTTP through `createApp()` against a real Postgres test database (`bun run test:e2e`) — stock decrement, totals, 400/404 paths, transaction rollback
+- **Test database**: Docker Postgres via `docker-compose.test.yml` (port 5433); committed Prisma migrations; E2E tests refuse to run against non-localhost databases
 - **Mock external services**: Only if necessary
 
 ### Frontend Tests
@@ -174,7 +185,8 @@ API_URL=http://localhost:3000
 - **User interaction tests**: Button presses, navigation
 - **Store tests**: Zustand state management
 - **API client tests**: Mock HTTP responses
-- **Setup**: Jest with `preset: "react-native"` (not jest-expo). jest-expo requires expo + react-native versions to match the SDK (the app currently pairs expo 57 with react-native 0.76, which breaks jest-expo's module loading). Navigation component tests rely on `react-native-screens` and `react-native-safe-area-context` mocks in `tests/setup.ts`.
+- **API client integration tests**: `npm run test:integration` — real `fetch` (no mocks) against a live API; guarded to only run against localhost (never mutates production)
+- **Setup**: Jest with `preset: "react-native"` (not jest-expo). jest-expo requires expo + react-native versions to match the SDK (the app currently pairs expo 57 with react-native 0.76, which breaks jest-expo's module loading). Navigation component tests rely on `react-native-screens` and `react-native-safe-area-context` mocks in `tests/setup.ts`. Integration tests live in `tests/integration/` and are excluded from the default `npm test` run.
 
 ## Deployment
 

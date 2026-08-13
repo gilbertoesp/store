@@ -158,18 +158,34 @@ Deployment steps:
 
 ```bash
 cd apps/api
-bun test          # Run all tests (Vitest)
-bun test:watch    # Watch mode
+bun run test          # Unit tests (Vitest)
+bun run test:watch    # Watch mode
+bun run test:e2e      # E2E tests against the local test Postgres
+bun run test:all      # Unit + E2E tests
 ```
+
+E2E tests run real HTTP requests through the app against a real Postgres database. Start the test database first:
+
+```bash
+docker compose -f docker-compose.test.yml up -d
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5433/store_test"
+export DIRECT_URL="postgresql://postgres:postgres@localhost:5433/store_test"
+cd apps/api && bun run migrate:deploy
+```
+
+E2E tests refuse to run against non-localhost databases, so they can never touch production data.
 
 ### Mobile
 
 ```bash
 cd apps/mobile
-npm test            # Run all tests (Jest + RNTL)
+npm test            # All tests (Jest + RNTL)
 npm run test:watch  # Watch mode
 npm run typecheck   # TypeScript type checking
+npm run test:integration  # API client tests against a live API (needs one running)
 ```
+
+The mobile integration tests use real `fetch` against a running API and are guarded to only execute against localhost.
 
 ## 📋 End-to-End Checklist
 
