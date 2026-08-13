@@ -3,6 +3,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CatalogScreen from '../screens/CatalogScreen';
 import ProductDetailScreen from '../screens/ProductDetailScreen';
+import CartScreen from '../screens/CartScreen';
+import CartButton from '../components/CartButton';
 import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -14,12 +16,17 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Catalog"
           component={CatalogScreen}
-          options={{ title: 'Import Store' }}
+          options={{ title: 'Import Store', headerRight: () => <CartButton /> }}
         />
         <Stack.Screen
           name="ProductDetail"
           component={ProductDetailScreen}
           options={{ title: 'Product Details' }}
+        />
+        <Stack.Screen
+          name="Cart"
+          component={CartScreen}
+          options={{ title: 'Cart' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
