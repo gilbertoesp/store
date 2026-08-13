@@ -3,6 +3,14 @@ import { render, fireEvent } from '@testing-library/react-native';
 import CartScreen from '../src/screens/CartScreen';
 import { useCartStore } from '../src/store/cartStore';
 
+const mockNavigate = jest.fn();
+
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({
+    navigate: mockNavigate,
+  }),
+}));
+
 const mockItems = [
   { productId: '1', name: 'Product 1', price: '10.00', quantity: 2 },
   { productId: '2', name: 'Product 2', price: '20.00', quantity: 1 },
@@ -10,7 +18,17 @@ const mockItems = [
 
 describe('CartScreen', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     useCartStore.setState({ items: [] });
+  });
+
+  it('navigates to checkout when Confirm order is pressed', () => {
+    useCartStore.setState({ items: mockItems });
+
+    const { getByText } = render(<CartScreen />);
+    fireEvent.press(getByText('Confirm order'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('Checkout');
   });
 
   it('shows an empty message when the cart has no items', () => {

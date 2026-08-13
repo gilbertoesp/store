@@ -1,8 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCartStore } from '../store/cartStore';
+import type { RootStackParamList } from '../navigation/types';
 
 export default function CartScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -56,6 +60,12 @@ export default function CartScreen() {
       />
       <View style={styles.totalContainer}>
         <Text style={styles.totalText}>Total: ${getTotal().toFixed(2)}</Text>
+        <TouchableOpacity
+          style={styles.checkoutButton}
+          onPress={() => navigation.navigate('Checkout')}
+        >
+          <Text style={styles.checkoutButtonText}>Confirm order</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -138,5 +148,18 @@ const styles = StyleSheet.create({
   totalText: {
     fontSize: 20,
     fontWeight: 'bold',
+  },
+  checkoutButton: {
+    marginTop: 12,
+    alignSelf: 'stretch',
+    backgroundColor: '#2ecc71',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  checkoutButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

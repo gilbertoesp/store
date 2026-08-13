@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CatalogScreen from '../screens/CatalogScreen';
 import ProductDetailScreen from '../screens/ProductDetailScreen';
 import CartScreen from '../screens/CartScreen';
+import CheckoutScreen from '../screens/CheckoutScreen';
 import CartButton from '../components/CartButton';
 import { RootStackParamList } from './types';
 
@@ -27,6 +28,11 @@ export default function AppNavigator() {
           name="Cart"
           component={CartScreen}
           options={{ title: 'Cart' }}
+        />
+        <Stack.Screen
+          name="Checkout"
+          component={CheckoutScreen}
+          options={{ title: 'Checkout' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
