@@ -1,337 +1,243 @@
 # Import Store
 
-A full-stack import store application with a TypeScript API and React Native mobile app implementing a complete e-commerce flow: catalog → cart → checkout → order confirmation.
+A full-stack import store application with a TypeScript API and React Native mobile app implementing a complete e-commerce flow: **catalog → cart → checkout → order confirmation**.
+
+- **Backend**: Bun + Hono + Prisma + PostgreSQL (Supabase)
+- **Mobile**: Expo + React Native + TypeScript, React Navigation, Zustand
+
+## ✨ Features
+
+- Product catalog with loading and error states
+- Product detail screen
+- Cart with quantity controls, subtotals and totals
+- Checkout form with validation
+- Order creation via the API (stock managed transactionally)
+- Order confirmation screen
+- Production API deployed and configured in the mobile app
 
 ## 🚀 Quick Start
 
-### Option 1: Docker (Recommended for Production)
+### Backend (apps/api)
 
-```bash
-# Clone the repository
-git clone git@github.com:gilbertoesp/store.git
-cd store
-
-# Set up environment variables
-cp apps/api/.env.example apps/api/.env
-# Add your Supabase DATABASE_URL to apps/api/.env
-
-# Run with Docker Compose
-docker-compose up --build
-```
-
-The API will be available at `http://localhost:3000`
-
-### Option 2: Local Development
-
-**Backend Setup:**
 ```bash
 cd apps/api
 bun install
 cp .env.example .env
-# Add your Supabase DATABASE_URL to .env
+# Add your Supabase DATABASE_URL to apps/api/.env
 bun run prisma:generate
 bun run migrate:deploy
 bun run seed
 bun run dev
 ```
 
-**Mobile App Setup:**
+The API runs at `http://localhost:3000` (health check: `GET /health`).
+
+### Mobile (apps/mobile)
+
 ```bash
 cd apps/mobile
-bun install
+npm install
 cp .env.example .env
-# Add your API_URL to .env (default: http://localhost:3000)
-bun start
+# Set API_URL (default points to localhost; uncomment the production URL to use Railway)
+npx expo start
+```
+
+Then scan the QR code with Expo Go, or press `i`/`a` for the iOS simulator / Android emulator.
+
+### Run everything with Docker
+
+```bash
+docker-compose up --build
 ```
 
 ## 🛠 Tech Stack
 
 **Backend (`apps/api`):**
-- **Runtime**: Bun - Fast JavaScript runtime
-- **Framework**: Hono - Lightweight web framework
+- **Runtime**: Bun
+- **Framework**: Hono
 - **Database**: PostgreSQL via Supabase
-- **ORM**: Prisma - Type-safe database access
-- **Testing**: Vitest - Fast unit testing
-- **Deployment**: Docker with multi-stage builds
+- **ORM**: Prisma
+- **Testing**: Vitest
+- **CI/CD**: GitHub Actions
 
 **Frontend (`apps/mobile`):**
-- **Framework**: Expo - React Native development platform
-- **Language**: TypeScript
+- **Framework**: Expo (React Native)
+- **Language**: TypeScript (strict mode)
 - **Navigation**: React Navigation (native-stack)
-- **State Management**: Zustand (planned for cart)
-- **Testing**: React Native Testing Library (planned)
+- **State Management**: Zustand (`cartStore`)
+- **Testing**: Jest + React Native Testing Library
 
 ## 📁 Project Structure
 
 ```
 import-store/
 ├── apps/
-│   ├── api/                 # Backend API
+│   ├── api/                     # Backend API
 │   │   ├── src/
-│   │   │   ├── routes/     # API endpoints (products, orders)
-│   │   │   ├── middleware/  # Error handling, validation
-│   │   │   ├── db/         # Prisma client
-│   │   │   └── index.ts    # Server entry point
+│   │   │   ├── routes/          # API endpoints (products, orders)
+│   │   │   ├── middleware/      # Error handling
+│   │   │   ├── db/              # Prisma client
+│   │   │   └── index.ts         # Server entry point
 │   │   ├── prisma/
-│   │   │   ├── schema.prisma  # Database schema
-│   │   │   └── seed.ts        # Sample data
-│   │   ├── tests/            # Unit and integration tests
-│   │   ├── Dockerfile        # Docker configuration
+│   │   │   ├── schema.prisma    # Database schema
+│   │   │   ├── seed.ts          # Sample data
+│   │   │   └── rls-policies.sql # Supabase RLS policies
+│   │   ├── tests/               # Unit and integration tests
+│   │   ├── Dockerfile
 │   │   └── package.json
-│   └── mobile/              # React Native app
+│   └── mobile/                  # React Native app
 │       ├── src/
-│       │   ├── api.ts       # API client
-│       │   ├── navigation/  # React Navigation setup
-│       │   └── screens/     # App screens (planned)
-│       ├── App.tsx          # Root component
-│       ├── app.json         # Expo configuration
+│       │   ├── api.ts           # Typed API client
+│       │   ├── components/      # ProductCard, CartButton
+│       │   ├── navigation/      # AppNavigator + route types
+│       │   ├── screens/         # Catalog, ProductDetail, Cart, Checkout, OrderConfirmation
+│       │   ├── store/           # cartStore (Zustand)
+│       │   └── utils/           # checkout validation
+│       ├── tests/               # Jest + RNTL tests
 │       └── package.json
-├── .github/
-│   └── workflows/
-│       └── ci.yml           # GitHub Actions CI/CD
-├── docker-compose.yml       # Docker orchestration
-├── AGENTS.md                # Development guidelines
-├── initial_setup_imports.md # Detailed setup documentation
-└── roadmap_imports.md       # Development roadmap
+├── .github/workflows/ci.yml     # GitHub Actions CI/CD
+├── docker-compose.yml
+├── AGENTS.md                    # Development guidelines
+├── initial_setup_imports.md     # Detailed setup documentation
+└── roadmap_imports.md           # Development roadmap
 ```
 
 ## 🔧 Configuration
 
 ### Supabase Setup
 
-1. **Create a Supabase Project**
-   - Go to [supabase.com](https://supabase.com)
-   - Sign up and create a new project
-   - Choose a database password (save it securely)
-
-2. **Get Database Connection String**
-   - Go to Project Settings → Database
-   - Find "Connection string" under "Connection info"
-   - Copy the "URI" format
-   - Replace `[YOUR-PASSWORD]` with your database password
-
-3. **Configure Environment Variables**
+1. **Create a Supabase Project** at [supabase.com](https://supabase.com) (save the database password securely).
+2. **Get the connection strings** in Project Settings → Database (session mode for migrations, transaction mode for the app).
+3. **Configure environment variables**:
    ```bash
    # apps/api/.env
-   DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres"
+   DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true"
+   DIRECT_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
    PORT=3000
    NODE_ENV=development
    ```
-
-4. **Apply Row Level Security (RLS) Policies**
-   - After database setup, apply RLS policies for security
-   - See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for detailed steps
-   - Run the SQL commands in `apps/api/prisma/rls-policies.sql` via Supabase SQL Editor
-   - This fixes Supabase security warnings about exposed tables
-
-1. **Create a Supabase Project**
-   - Go to [supabase.com](https://supabase.com)
-   - Sign up and create a new project
-   - Choose a database password (save it securely)
-
-2. **Get Database Connection String**
-   - Go to Project Settings → Database
-   - Find "Connection string" under "Connection info"
-   - Copy the "URI" format
-   - Replace `[YOUR-PASSWORD]` with your database password
-
-3. **Configure Environment Variables**
-   ```bash
-   # apps/api/.env
-   DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres"
-   PORT=3000
-   NODE_ENV=development
-   ```
+4. **Apply Row Level Security (RLS) policies** so tables are not exposed to PostgREST:
+   - Run the SQL from `apps/api/prisma/rls-policies.sql` in the Supabase SQL Editor.
+   - See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for details.
 
 ### Mobile App Configuration
 
 ```bash
 # apps/mobile/.env
-API_URL=http://localhost:3000  # For local development
-# API_URL=https://your-api-domain.com  # For production
+API_URL=http://localhost:3000  # Local development
+# API_URL=https://store-production-3bdc.up.railway.app  # Production
 ```
 
-## 🐳 Docker Deployment
+For a physical device, use your computer's LAN IP instead of `localhost`.
 
-### Build and Run Locally
+## ☁️ Production Deployment
 
-```bash
-# Build the Docker image
-cd apps/api
-docker build -t import-store-api .
+- **API**: deployed to Railway at `https://store-production-3bdc.up.railway.app`
+- **Database**: Supabase with RLS policies applied
+- **Mobile**: configured to use the production API via `API_URL`
 
-# Run the container
-docker run -p 3000:3000 --env-file .env import-store-api
-```
-
-### Using Docker Compose
-
-```bash
-# Start all services
-docker-compose up --build
-
-# Stop all services
-docker-compose down
-
-# View logs
-docker-compose logs -f api
-```
-
-### Docker Health Checks
-
-The Docker container includes health checks that monitor the `/health` endpoint:
-- **Interval**: 30 seconds
-- **Timeout**: 10 seconds  
-- **Retries**: 3
-- **Start period**: 40 seconds
-
-## 🧪 Testing
-
-### Backend Tests
-
-```bash
-cd apps/api
-bun test              # Run all tests
-bun test:watch        # Run tests in watch mode
-```
-
-### Mobile Tests
-
-```bash
-cd apps/mobile
-bun test              # Run API client tests
-```
-
-### CI/CD
-
-The project uses GitHub Actions for continuous integration:
-- **Test Job**: Runs unit tests on every push/PR
-- **Docker Job**: Builds and tests Docker image after tests pass
+Deployment steps:
+1. Build the API image: `cd apps/api && bun run docker:build`
+2. Push to a container registry and deploy to Railway (or any host)
+3. Run migrations: `bun run migrate:deploy`
+4. Set `DATABASE_URL` and `DIRECT_URL` environment variables
 
 ## 📡 API Endpoints
 
-### Products
-- `GET /products` - List all products
-- `GET /products/:id` - Get single product by ID
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Health check |
+| `GET` | `/products` | List all products |
+| `GET` | `/products/:id` | Get a product by ID |
+| `POST` | `/orders` | Create an order (validates and decrements stock) |
+| `GET` | `/orders/:id` | Get an order with its items |
 
-### Orders
-- `POST /orders` - Create new order
-- `GET /orders/:id` - Get order by ID with items
+## 🧪 Testing
 
-### Health
-- `GET /health` - Health check endpoint
+### Backend
 
-## 🚧 Current Status
+```bash
+cd apps/api
+bun test          # Run all tests (Vitest)
+bun test:watch    # Watch mode
+```
 
-### ✅ Completed
-- Backend API with Bun + Hono
-- Products and Orders CRUD endpoints
-- Prisma schema with Product, Order, OrderItem models
-- React Navigation setup for mobile app
-- Typed API client for mobile
-- Docker configuration for API
-- GitHub Actions CI/CD pipeline
-- Environment configuration for Supabase
+### Mobile
 
-### 🔄 In Progress
-- Database migrations and seeding
-- Docker container testing
-- Mobile app screens implementation
+```bash
+cd apps/mobile
+npm test            # Run all tests (Jest + RNTL)
+npm run test:watch  # Watch mode
+npm run typecheck   # TypeScript type checking
+```
 
-### 📋 Planned
-- Mobile catalog screens
-- Cart functionality with Zustand
-- Checkout flow
-- Order confirmation screens
-- Production deployment
+## 📋 End-to-End Checklist
+
+Manual verification of the complete flow against the production API:
+
+- [ ] Open the app → catalog loads 12 products from the API
+- [ ] Tap a product card → product detail shows full information
+- [ ] Tap **Add to Cart** → header cart badge increments
+- [ ] Open the cart → items show quantity, subtotal and correct total
+- [ ] Adjust quantities with `+`/`-` → total updates
+- [ ] Tap **Confirm order** → checkout form with validation
+- [ ] Submit empty form → validation errors shown, no order created
+- [ ] Fill name/phone and submit → order confirmation with order ID and total
+- [ ] Cart is empty after a successful order
+- [ ] API `GET /products` and `POST /orders` behave consistently with the app
 
 ## 🐛 Troubleshooting
 
 ### Database Connection Issues
 
-**Problem**: Prisma cannot connect to Supabase
-```bash
-Error: P1001: Can't reach database server
-```
-
-**Solutions**:
-1. Verify DATABASE_URL is correct in `.env`
-2. Check Supabase project is active (not paused)
-3. Ensure database password is correct
-4. Run `bun run prisma:validate` to check schema
-5. Run `bun run prisma:generate` to regenerate client
+**Problem**: Prisma cannot reach Supabase (`P1001: Can't reach database server`)
+- Verify `DATABASE_URL` in `.env`
+- Confirm the Supabase project is active (not paused)
+- Ensure the password and project ref are correct
+- Run `bun run prisma:validate` and `bun run prisma:generate`
 
 ### Row Level Security (RLS) Issues
 
-**Problem**: API errors after applying RLS policies
-```bash
-Error: Permission denied for table "Order"
-```
-
-**Solutions**:
-1. Ensure backend API uses service role key for database operations
-2. Verify RLS policies are correctly applied via Supabase SQL Editor
-3. Check that authentication is properly configured
-4. Test with service role credentials to verify full access
-5. See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md` for troubleshooting steps
-
-**Problem**: Supabase shows security warning about exposed tables
-```
-public.Order is exposed to PostgREST but RLS is not enabled
-```
-
-**Solutions**:
-1. Apply RLS policies from `apps/api/prisma/rls-policies.sql`
-2. Run the SQL commands in Supabase SQL Editor
-3. Verify RLS is enabled on all tables
-4. Check that policies are created correctly
-5. The warning should disappear after applying policies
+**Problem**: API returns `Permission denied for table "Order"` or Supabase warns tables are exposed
+- Ensure the backend uses the service role for database operations
+- Apply the policies in `apps/api/prisma/rls-policies.sql` via the Supabase SQL Editor
+- See `apps/api/prisma/RLS_SETUP_INSTRUCTIONS.md`
 
 ### Docker Build Issues
 
-**Problem**: Docker build fails
-```bash
-Error: failed to solve: executor failed running
-```
+**Problem**: Docker build fails (`failed to solve: executor failed running`)
+- Ensure the Docker daemon is running
+- Clear the Docker cache: `docker system prune -a`
+- Verify the `apps/api/Dockerfile` build context
 
-**Solutions**:
-1. Ensure Docker daemon is running
-2. Clear Docker cache: `docker system prune -a`
-3. Check Dockerfile syntax
-4. Verify all files are copied correctly
+### Mobile App Network Issues
 
-### Mobile App Development
-
-**Problem**: Expo cannot connect to API
-```bash
-Network request failed
-```
-
-**Solutions**:
-1. Ensure API server is running (`bun run dev`)
-2. Check API_URL in mobile `.env`
-3. For mobile devices, use your computer's IP instead of localhost
-4. Check firewall settings
+**Problem**: `Network request failed`
+- Confirm the API is running (`bun run dev`) or the production URL is reachable
+- Check `API_URL` in `apps/mobile/.env`
+- On a physical device use your computer's LAN IP, not `localhost`
 
 ## 📚 Additional Documentation
 
-- [AGENTS.md](./AGENTS.md) - Development guidelines and best practices
-- [initial_setup_imports.md](./initial_setup_imports.md) - Detailed project setup
-- [roadmap_imports.md](./roadmap_imports.md) - Development roadmap
+- [AGENTS.md](./AGENTS.md) — Development guidelines and best practices
+- [initial_setup_imports.md](./initial_setup_imports.md) — Detailed project setup
+- [roadmap_imports.md](./roadmap_imports.md) — Development roadmap
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — Production deployment guide
+- [SESSION_RETROSPECTIVE.md](./SESSION_RETROSPECTIVE.md) — Session retrospective
 
 ## 🤝 Contributing
 
 This is an open source project. Contributions are welcome!
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+2. Create a feature branch (`git checkout -b slice/<slice-name>`)
 3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
+4. Push to the branch (`git push origin slice/<slice-name>`)
 5. Open a Pull Request
 
 ## 📄 License
 
-MIT License - see LICENSE file for details
+MIT License — see LICENSE file for details
 
 ## 🙏 Acknowledgments
 
