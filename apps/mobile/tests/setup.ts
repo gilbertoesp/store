@@ -1,5 +1,24 @@
 process.env.EXPO_PUBLIC_API_URL = 'http://localhost:3000';
 
+jest.mock('@expo/vector-icons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+
+  const createIcon = (familyName: string) => {
+    const Icon = (props: { name?: string; [key: string]: unknown }) =>
+      React.createElement(Text, props, props.name);
+    Icon.displayName = familyName;
+    return Icon;
+  };
+
+  return {
+    __esModule: true,
+    Ionicons: createIcon('Ionicons'),
+    MaterialIcons: createIcon('MaterialIcons'),
+    Feather: createIcon('Feather'),
+  };
+});
+
 jest.mock('react-native-safe-area-context', () => {
   const mock = require('react-native-safe-area-context/jest/mock');
   return { __esModule: true, ...mock.default };

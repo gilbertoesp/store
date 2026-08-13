@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import CartButton from '../src/components/CartButton';
+import CartIcon from '../src/components/CartIcon';
 import { useCartStore } from '../src/store/cartStore';
 
 const mockNavigate = jest.fn();
@@ -11,13 +11,13 @@ jest.mock('@react-navigation/native', () => ({
   }),
 }));
 
-describe('CartButton', () => {
+describe('CartIcon', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useCartStore.setState({ items: [] });
   });
 
-  it('shows the total item count from the cart store', () => {
+  it('shows the total item count in the badge', () => {
     useCartStore.setState({
       items: [
         { productId: '1', name: 'Product 1', price: '10.00', quantity: 2 },
@@ -25,21 +25,21 @@ describe('CartButton', () => {
       ],
     });
 
-    const { getByText } = render(<CartButton />);
+    const { getByText } = render(<CartIcon />);
 
-    expect(getByText('Cart (3)')).toBeTruthy();
+    expect(getByText('3')).toBeTruthy();
   });
 
-  it('shows an empty count when the cart has no items', () => {
-    const { getByText } = render(<CartButton />);
+  it('shows a badge with 0 when the cart is empty', () => {
+    const { getByText } = render(<CartIcon />);
 
-    expect(getByText('Cart (0)')).toBeTruthy();
+    expect(getByText('0')).toBeTruthy();
   });
 
   it('navigates to the Cart screen when pressed', () => {
-    const { getByText } = render(<CartButton />);
+    const { getByLabelText } = render(<CartIcon />);
 
-    fireEvent.press(getByText('Cart (0)'));
+    fireEvent.press(getByLabelText('Open cart'));
 
     expect(mockNavigate).toHaveBeenCalledWith('Cart');
   });

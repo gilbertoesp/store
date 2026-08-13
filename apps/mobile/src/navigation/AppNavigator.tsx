@@ -6,7 +6,7 @@ import ProductDetailScreen from '../screens/ProductDetailScreen';
 import CartScreen from '../screens/CartScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
 import OrderConfirmationScreen from '../screens/OrderConfirmationScreen';
-import CartButton from '../components/CartButton';
+import CartIcon from '../components/CartIcon';
 import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -18,7 +18,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Catalog"
           component={CatalogScreen}
-          options={{ title: 'Import Store', headerRight: () => <CartButton /> }}
+          options={{ title: 'Import Store', headerRight: () => <CartIcon /> }}
         />
         <Stack.Screen
           name="ProductDetail"
