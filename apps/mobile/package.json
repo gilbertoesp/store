@@ -7,25 +7,37 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "vitest",
-    "test:watch": "vitest --watch"
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-navigation/native": "^7.3.16",
+    "@react-navigation/native-stack": "^7.18.8",
     "expo": "~57.0.0",
     "expo-status-bar": "~57.0.0",
     "react": "18.3.1",
     "react-native": "0.76.6",
-    "@react-navigation/native": "^7.3.16",
-    "@react-navigation/native-stack": "^7.18.8",
-    "react-native-screens": "^4.27.0",
-    "react-native-safe-area-context": "^5.8.1"
+    "react-native-safe-area-context": "^5.8.1",
+    "react-native-screens": "^4.27.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",
+    "@testing-library/react-native": "^12.9.0",
+    "@types/jest": "29.5.14",
     "@types/react": "~18.3.12",
-    "typescript": "^5.3.3",
-    "vitest": "^4.1.10",
-    "jsdom": "^30.0.1"
+    "jest": "~29.7.0",
+    "react-test-renderer": "^18.3.1",
+    "typescript": "^5.3.3"
+  },
+  "jest": {
+    "preset": "react-native",
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup.ts"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg)"
+    ]
   },
   "private": true
 }
