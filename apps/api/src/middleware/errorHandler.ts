@@ -1,20 +1,9 @@
-import type { Context, Next } from 'hono';
+import type { Context } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
-export const errorHandler = async (c: Context, next: Next) => {
-  try {
-    await next();
-  } catch (error) {
-    const status = error instanceof Error && 'status' in error 
-      ? (error as any).status 
-      : 500;
-    
-    const message = error instanceof Error 
-      ? error.message 
-      : 'Internal server error';
-    
-    return c.json(
-      { error: message },
-      status
-    );
-  }
+type HttpError = Error & { status?: number };
+
+export const errorHandler = (error: HttpError, c: Context) => {
+  const status = typeof error.status === 'number' ? error.status : 500;
+  return c.json({ error: error.message }, status as ContentfulStatusCode);
 };
