@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { View, FlatList, StyleSheet, Text, ActivityIndicator } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import ProductCard from '../components/ProductCard';
 import { apiClient, Product } from '../api';
+import type { RootStackParamList } from '../navigation/types';
+
+type CatalogNavigation = NativeStackNavigationProp<RootStackParamList, 'Catalog'>;
 
 export default function CatalogScreen() {
+  const navigation = useNavigation<CatalogNavigation>();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +53,12 @@ export default function CatalogScreen() {
       <FlatList
         data={products}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ProductCard product={item} />}
+        renderItem={({ item }) => (
+          <ProductCard
+            product={item}
+            onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+          />
+        )}
         contentContainerStyle={styles.listContent}
       />
     </View>
