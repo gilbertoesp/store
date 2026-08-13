@@ -98,6 +98,7 @@ import-store/
 ├── .github/workflows/ci.yml     # GitHub Actions CI/CD
 ├── docker-compose.yml
 ├── AGENTS.md                    # Development guidelines
+├── docs/ARCHITECTURE.md         # App architecture overview
 ├── initial_setup_imports.md     # Detailed setup documentation
 └── roadmap_imports.md           # Development roadmap
 ```
