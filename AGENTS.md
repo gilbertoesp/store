@@ -36,8 +36,8 @@ npm install                     # Install dependencies
 npx expo start                  # Start Expo development server
 npx expo start --ios            # Start iOS simulator
 npx expo start --android        # Start Android emulator
-npm test                        # Run tests (React Native Testing Library)
-npm run lint                    # Run ESLint
+npm test                        # Run tests (jest + React Native Testing Library)
+npm run test:watch              # Run tests in watch mode
 npm run typecheck               # Run TypeScript type checking
 ```
 
@@ -74,7 +74,7 @@ npx prisma db seed              # Seed database
 ### Testing (TDD Approach)
 - **Write tests before or alongside code** - never as afterthought
 - **Backend**: Vitest for unit and integration tests
-- **Frontend**: React Native Testing Library for component tests
+- **Frontend**: Jest + React Native Testing Library for component tests
 - **Test coverage**: Aim for >80% coverage on business logic
 - **Integration tests**: Test API endpoints with real database (test environment)
 
@@ -174,6 +174,7 @@ API_URL=http://localhost:3000
 - **User interaction tests**: Button presses, navigation
 - **Store tests**: Zustand state management
 - **API client tests**: Mock HTTP responses
+- **Setup**: Jest with `preset: "react-native"` (not jest-expo). jest-expo requires expo + react-native versions to match the SDK (the app currently pairs expo 57 with react-native 0.76, which breaks jest-expo's module loading). Navigation component tests rely on `react-native-screens` and `react-native-safe-area-context` mocks in `tests/setup.ts`.
 
 ## Deployment
 
